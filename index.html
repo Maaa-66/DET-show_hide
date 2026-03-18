@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>English Speaking Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FAF7F2;
+  --card-bg: #FFFFFF;
+  --text-jp: #2D2A29;
+  --text-en: #4A6741;
+  --accent: #CBA890;
+  --accent-dark: #A8876E;
+  --border: #E8E2DA;
+  --shadow: rgba(45, 42, 41, 0.06);
+  --muted: #9B928A;
+  --hover: #F5F0E8;
+  --play-bg: #EEF3EC;
+  --play-active: #D6E4D2;
+  --topic-num: #CBA890;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text-jp);
+  line-height: 1.8;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Header */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(250, 247, 242, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+}
+
+.header-inner {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header h1 {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--text-jp);
+}
+
+.header-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn-toggle-all {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--card-bg);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-toggle-all:active {
+  background: var(--hover);
+  transform: scale(0.96);
+}
+.btn-toggle-all.active {
+  background: var(--text-en);
+  color: #fff;
+  border-color: var(--text-en);
+}
+
+/* Topic Navigation */
+.topic-nav {
+  position: sticky;
+  top: 53px;
+  z-index: 90;
+  background: rgba(250, 247, 242, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.topic-nav::-webkit-scrollbar { display: none; }
+
+.topic-nav-inner {
+  display: flex;
+  gap: 4px;
+  padding: 10px 20px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.topic-nav-btn {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  font-family: 'Libre Baskerville', serif;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.topic-nav-btn:active { transform: scale(0.92); }
+.topic-nav-btn.in-view {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* Main Content */
+.content {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 16px 100px;
+}
+
+/* Topic Card */
+.topic {
+  margin-bottom: 24px;
+}
+
+.topic-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+
+.topic-number {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--topic-num);
+  opacity: 0.5;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.topic-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-jp);
+  line-height: 1.4;
+}
+
+.sentences {
+  background: var(--card-bg);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 8px var(--shadow);
+  overflow: hidden;
+}
+
+.sentence-pair {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+}
+.sentence-pair:last-child { border-bottom: none; }
+.sentence-pair:active { background: var(--hover); }
+
+.jp-text {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-jp);
+  line-height: 1.8;
+  margin-bottom: 6px;
+}
+
+.en-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.en-text {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-en);
+  line-height: 1.7;
+  flex: 1;
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.en-text.hidden {
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  height: 0;
+  overflow: hidden;
+  margin: 0;
+  line-height: 0;
+  transition: opacity 0.15s, transform 0.15s, height 0s 0.15s, line-height 0s 0.15s;
+}
+
+.en-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  padding: 2px 0;
+  user-select: none;
+}
+.en-placeholder.hidden { display: none; }
+
+.placeholder-bar {
+  display: inline-block;
+  width: 60px;
+  height: 2px;
+  background: var(--border);
+  border-radius: 1px;
+}
+
+.btn-play {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--play-bg);
+  color: var(--text-en);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  margin-top: 1px;
+}
+.btn-play:active {
+  background: var(--play-active);
+  transform: scale(0.9);
+}
+.btn-play.playing {
+  background: var(--text-en);
+  color: #fff;
+}
+
+.btn-play svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+/* Scroll to top */
+.scroll-top {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 2px 12px var(--shadow);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s;
+  pointer-events: none;
+  z-index: 80;
+}
+.scroll-top.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.scroll-top svg {
+  width: 18px;
+  height: 18px;
+  stroke: var(--muted);
+  fill: none;
+  stroke-width: 2;
+}
+
+/* Speed control */
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.speed-btn {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card-bg);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.speed-btn.active {
+  background: var(--accent-dark);
+  color: #fff;
+  border-color: var(--accent-dark);
+}
+.speed-btn:active { transform: scale(0.94); }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1A1918;
+    --card-bg: #242220;
+    --text-jp: #E8E2DA;
+    --text-en: #8FBF82;
+    --accent: #CBA890;
+    --accent-dark: #A8876E;
+    --border: #3A3634;
+    --shadow: rgba(0,0,0,0.2);
+    --muted: #7A726A;
+    --hover: #2E2B28;
+    --play-bg: #2A3528;
+    --play-active: #3A4A36;
+    --topic-num: #CBA890;
+  }
+  .header { background: rgba(26, 25, 24, 0.92); }
+  .topic-nav { background: rgba(26, 25, 24, 0.88); }
+  .scroll-top { background: rgba(36, 34, 32, 0.9); }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1>Speaking Practice</h1>
+    <div class="header-controls">
+      <div class="speed-control">
+        <button class="speed-btn" data-rate="0.7">0.7×</button>
+        <button class="speed-btn active" data-rate="1">1×</button>
+        <button class="speed-btn" data-rate="1.2">1.2×</button>
+      </div>
+      <button class="btn-toggle-all" id="toggleAll">全て表示</button>
+    </div>
+  </div>
+</div>
+
+<nav class="topic-nav">
+  <div class="topic-nav-inner" id="topicNav"></div>
+</nav>
+
+<main class="content" id="content"></main>
+
+<button class="scroll-top" id="scrollTop">
+  <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+</button>
+
+<script>
+const DATA = [
+  {
+    num: 1, title: "Hobby (Photography)",
+    pairs: [
+      ["私は写真撮影にとても夢中です。","I'm really into photography."],
+      ["もう5年くらい続けています。","I've been doing this for about five years now."],
+      ["写真の好きなところは、世界の見方が変わることです。","What I love about it is that it helps me see the world differently."],
+      ["以前は気にも留めなかった光や影のような小さな細部に気づくようになりました。","I notice small details like light and shadows that I never paid attention to before."],
+      ["写真を撮ることは、特別な瞬間の思い出を残す素晴らしい方法でもあります。","Taking photos is also a great way to keep memories of special moments."],
+      ["私にとって、創造的でありながらリラックスできる趣味です。","It's both creative and relaxing for me."]
+    ]
+  },
+  {
+    num: 2, title: "Education",
+    pairs: [
+      ["教育の主な目的は、人々に自分で考える方法を教えることだと思います。","I believe that the main purpose of education is to teach people how to think for themselves."],
+      ["今日の世界では情報があふれているので、事実を暗記するよりも、それを評価する方法を知ることの方が重要です。","In today's world, information is everywhere, so it's more important to know how to evaluate it than just to memorize facts."],
+      ["教育はまた、学生が社会の責任ある一員になる手助けもすべきです。","Education should also help students become responsible members of society."],
+      ["批判的に考えられるようになれば、人生でより良い決断ができるようになります。","When people can think critically, they can make better decisions in their lives."]
+    ]
+  },
+  {
+    num: 3, title: "A Person Who Inspires You",
+    pairs: [
+      ["最も影響を受けた人は、亡き父です。","The person who inspires me most is my late father."],
+      ["父を特別にしていたのは、とても勤勉でありながら、誰に対しても常に親切だったことです。","What made him special was that he worked very hard but was always kind to everyone."],
+      ["相手が金持ちでも貧しくても、すべての人を敬意を持って扱いました。","He treated all people with respect, whether they were rich or poor."],
+      ["父は、成功は仕事だけではなく、他人をどう扱うかも大切だと教えてくれました。","He taught me that success isn't just about your job - it's also about how you treat others."],
+      ["父の例は、勤勉さと思いやりを同時に持てることを示しています。","His example shows that you can be both hardworking and caring at the same time."]
+    ]
+  },
+  {
+    num: 4, title: "Environmental Issue",
+    pairs: [
+      ["私は大気汚染、特に大都市での汚染を心配しています。","I'm concerned about air pollution, especially in big cities."],
+      ["これは人々の健康に影響し、呼吸器の問題を引き起こす可能性があります。","This affects people's health and can cause breathing problems."],
+      ["車を運転する代わりに公共交通機関を使ったり、自転車に乗ったりすることで助けになれます。","We can help by using public transportation or riding bicycles instead of driving cars."],
+      ["都市に木を植えることも役立ちます。","Planting more trees in cities is also helpful."],
+      ["政府は工場に対してより厳しい規則を作り、クリーンエネルギーにもっと投資すべきです。","The government should make stricter rules for factories and invest more in clean energy."],
+      ["個人と政府の両方が協力する必要があります。","Both individuals and governments need to work together on this."]
+    ]
+  },
+  {
+    num: 5, title: "Cultural Custom (New Year)",
+    pairs: [
+      ["私の国の重要な伝統の一つは、お正月です。","One important tradition in my country is New Year's Day, or Oshougatsu."],
+      ["新年の前に家を掃除し、おせちと呼ばれる特別な料理を準備してお祝いします。","We celebrate by cleaning our houses before the new year and preparing special foods called osechi."],
+      ["それぞれの料理には特別な意味があります。例えば、黒豆は健康を表します。","Each dish has a special meaning - for example, black beans represent health."],
+      ["元日には、家族が集まって一緒に食事をし、神社を訪れます。","On New Year's Day, families gather to eat together and visit shrines."],
+      ["この習慣は、家族を一つにし、過去一年と将来への希望について考える時間を与えてくれるので、意味があります。","This custom is meaningful because it brings families together and gives us time to think about the past year and our hopes for the future."]
+    ]
+  },
+  {
+    num: 6, title: "Favorite Holiday",
+    pairs: [
+      ["私のお気に入りの祝日はお正月です。","My favorite holiday is New Year's Day."],
+      ["それを特別にするのは、お祝いと振り返りの両方の時間だということです。","What makes it special is that it's a time for both celebration and reflection."],
+      ["家族と母の家に行くのが好きです。一緒に質の高い時間を過ごせるからです。","I enjoy going to my mother's house with my family because we can spend quality time together."],
+      ["去年何をしたか考え、新年の目標を立てる機会を与えてくれます。","It gives me a chance to think about what I did last year and set goals for the new year."],
+      ["家族、伝統的な食べ物、そして未来への期待の組み合わせが、私のお気に入りの祝日にしています。","The combination of family, traditional food, and looking forward to the future makes it my favorite holiday."]
+    ]
+  },
+  {
+    num: 7, title: "Friendship",
+    pairs: [
+      ["友情は私にとって大切です。なぜなら、本当の友人は、聞きづらいことでも正直なアドバイスをくれるからです。","Friendship is important to me because true friends give honest advice, even when it's hard to hear."],
+      ["問題に直面したとき、違う視点から物事を見る手助けをしてくれます。","They help me see things from different perspectives when I face problems."],
+      ["批判されることを心配せずに、彼らの周りでは自分らしくいられます。","I can be myself around them without worrying about being judged."],
+      ["良い友人は、困難な時期に私を支え、うまくいった時は一緒に喜んでくれます。","Good friends also support me when I'm going through difficult times and celebrate with me when things go well."],
+      ["本当に理解してくれる人がいることで、人生はずっと良くなります。","Having people who truly understand you makes life much better."]
+    ]
+  },
+  {
+    num: 8, title: "Public Transportation vs. Driving",
+    pairs: [
+      ["どちらの選択肢にも長所と短所があります。","There are advantages and disadvantages to both options."],
+      ["一方では、公共交通機関は安く、環境に優しいです。","On one hand, public transportation is cheaper and better for the environment."],
+      ["ガソリン代、駐車場代、車のメンテナンス費用を払う必要がありません。","You don't have to pay for gas, parking, or car maintenance."],
+      ["他方では、車はより多くの自由を与えてくれます。","On the other hand, cars give you more freedom."],
+      ["バスや電車を待たずに、いつでもどこへでも行けます。","You can go anywhere at any time without waiting for buses or trains."],
+      ["運転の主な利点は便利さですが、欠点はコストと環境への影響です。","The main benefit of driving is convenience, but the downside is the cost and environmental impact."],
+      ["最良の選択は、住んでいる場所と必要なものによると思います。","I think the best choice depends on where you live and what you need."]
+    ]
+  },
+  {
+    num: 9, title: "Favorite Weather",
+    pairs: [
+      ["私は晴れた天気が好きです。前向きでエネルギッシュな気分にさせてくれるからです。","I prefer sunny weather because it makes me feel positive and energetic."],
+      ["晴れているときは、散歩に行ったり、外で写真を撮ったり、バルコニーで朝のコーヒーを楽しんだりできます。","When it's sunny, I can go for walks, take photos outside, or just enjoy my morning coffee on the balcony."],
+      ["晴れた天気は良い気分にさせ、より生産的になる助けになります。","Sunny weather puts me in a good mood and helps me be more productive."],
+      ["運動したり、屋外で時間を過ごしたりする意欲も高まります。","I also feel more motivated to exercise and spend time outdoors."],
+      ["もちろん他の天気も良いと思いますが、私にとって晴れた日に勝るものはありません。","Of course, I appreciate other types of weather too, but nothing beats a clear, sunny day for me."]
+    ]
+  },
+  {
+    num: 10, title: "Dream Travel Destination",
+    pairs: [
+      ["どこでも旅行できるなら、イタリアに行きたいです。","If I could travel anywhere, I would go to Italy."],
+      ["本場の国でイタリア料理を試してみたいとずっと思っていました。ピザだけでなく、各地域の料理も。","I've always wanted to try authentic Italian food in its home country - not just pizza, but regional dishes from different areas."],
+      ["最も惹かれるのは、食べ物、歴史、美しい建築の組み合わせです。","What attracts me most is the combination of food, history, and beautiful architecture."],
+      ["ローマやフィレンツェのような、古代の建物や世界的に有名な芸術が見られる場所を体験したいです。","I'd love to experience places like Rome and Florence, where you can see ancient buildings and world-famous art."],
+      ["イタリア文化は人生を楽しむことを大切にしているようで、それが魅力的です。","Italian culture also seems to value enjoying life, which I find appealing."]
+    ]
+  },
+  {
+    num: 11, title: "Favorite Technology",
+    pairs: [
+      ["最もよく使う技術はスマートフォンです。","The technology I use most is my smartphone."],
+      ["コミュニケーションをずっと簡単にすることで、私の人生を変えました。","It has changed my life by making communication so much easier."],
+      ["メッセージやビデオ通話を通じて、友人や家族と連絡を取り続けることができます。","I can stay in touch with friends and family through messages and video calls."],
+      ["また、情報に即座にアクセスすることもできます。知りたいことは何でも数秒で調べられます。","It also allows me to access information instantly - I can look up anything I need to know in seconds."],
+      ["今ではそれなしの生活は想像できません。","I can't imagine living without it now."],
+      ["ただし、画面を見る時間が長くなりすぎないように気をつけています。","However, I try to be careful not to spend too much time looking at the screen."]
+    ]
+  },
+  {
+    num: 12, title: "Historical Figure (Helen Keller)",
+    pairs: [
+      ["私はヘレン・ケラーを尊敬しています。信じられないような困難を乗り越えたからです。","I admire Helen Keller because she overcame incredible challenges."],
+      ["幼い頃に視力と聴力の両方を失ったにもかかわらず、コミュニケーションを学び、有名な作家・講演者になりました。","Despite losing both her sight and hearing as a young child, she learned to communicate and became a famous writer and speaker."],
+      ["彼女の物語は、私たちの限界が達成できることを決めるわけではないと教えてくれます。","Her story teaches us that our limitations don't define what we can achieve."],
+      ["決意と適切なサポートがあれば、人は素晴らしいことを成し遂げられます。","With determination and the right support, people can accomplish amazing things."],
+      ["彼女は障害を持つ他の人を助けることに生涯を捧げたことも、さらに感動的です。","She also spent her life helping others with disabilities, which makes her even more inspiring."]
+    ]
+  },
+  {
+    num: 13, title: "Impactful Movie (Toy Story)",
+    pairs: [
+      ["本当に影響を受けた映画はトイ・ストーリーです。","A movie that really affected me was Toy Story."],
+      ["アニメ映画ですが、友情と忠誠心について深いメッセージがあります。","It's an animated film, but it has deep messages about friendship and loyalty."],
+      ["そこから得たメッセージは、本当の友情とは他者を受け入れ、相手のニーズを自分のニーズと同じように大切にすることだということです。","The message I took from it was that true friendship means accepting others and putting their needs alongside your own."],
+      ["キャラクターたちが困難な時期にお互いを支え合う姿に感動しました。","I was moved by how the characters support each other through difficult times."],
+      ["良い関係には努力と理解が必要だと気づかせてくれました。","It made me realize that good relationships require effort and understanding."],
+      ["子供向け映画ですが、大人も多くを学べると思います。","Even though it's a children's movie, I think adults can learn a lot from it too."]
+    ]
+  },
+  {
+    num: 14, title: "Skill to Learn (Medicinal Cooking)",
+    pairs: [
+      ["薬膳料理を学びたいです。これは食べ物を使って健康をサポートすることです。","I'd like to learn medicinal cooking, which means using food to support health."],
+      ["食べ物は私たちの体に多くの影響を与えるので、興味があります。","I'm interested in this because food affects our bodies in many ways."],
+      ["このスキルがあれば、美味しくて健康的な食事を作ることで、家族をより良くケアできます。","This skill would help me take better care of my family by preparing meals that are both delicious and healthy."],
+      ["風邪を引いたときや疲れたときに何を食べればいいかなど、どの食品がどの症状に良いかを理解できるようになります。","It would allow me to understand which foods are good for different conditions - like what to eat when you have a cold or feel tired."],
+      ["この知識は私たちの日常生活を本当に改善できると思います。","I think this knowledge could really improve our daily lives."]
+    ]
+  },
+  {
+    num: 15, title: "Challenging Situation",
+    pairs: [
+      ["最も困難だった時の一つは、去年重い病気になったときです。","One of the most difficult times was when I got seriously ill last year."],
+      ["長い間ベッドで過ごさなければならず、人生について考える時間ができました。","I had to stay in bed for a long time, which gave me time to think about my life."],
+      ["若い頃にもっと一生懸命勉強しなかったことへの後悔があることに気づきました。","It made me realize that I had some regrets about not studying harder when I was younger."],
+      ["この経験から、大切なことを先延ばしにすべきではないと学びました。","I learned from this experience that we shouldn't wait to do important things."],
+      ["その後、オンラインコースを始めることにしました。","After that, I decided to start taking online courses."],
+      ["病気は辛かったですが、私にとって本当に大切なことを理解する助けになりました。","The illness was hard, but it helped me understand what really matters to me."]
+    ]
+  },
+  {
+    num: 16, title: "Passion for Reading",
+    pairs: [
+      ["私は読書に情熱を持っています。","I'm passionate about reading books."],
+      ["読書は新しいことを学び、異なる視点を理解する助けになります。","Reading helps me learn new things and understand different perspectives."],
+      ["本を通じて、家を出ることなく世界中の物語やアイデアを体験できます。","Through books, I can experience stories and ideas from around the world without leaving my home."],
+      ["学び続け、成長するために、フィクションとノンフィクションの両方、様々なジャンルを読むようにしています。","I try to read a variety of genres - both fiction and non-fiction - to keep learning and growing."],
+      ["フィクションは想像力と共感を育て、ノンフィクションは実用的な知識を教えてくれます。","Fiction develops my imagination and empathy, while non-fiction teaches me practical knowledge."],
+      ["常に新しい発見があるので、飽きることのない趣味です。","It's a hobby that never gets boring because there's always something new to discover."]
+    ]
+  },
+  {
+    num: 17, title: "Work Experience Lesson",
+    pairs: [
+      ["仕事の経験を通じて、時間を守ることと礼儀正しくあることが非常に重要だと学びました。","Through my work experience, I learned that being punctual and polite is extremely important."],
+      ["最初は、これらは基本的なルールに過ぎないと思っていました。","At first, I thought these were just basic rules."],
+      ["しかし、時間通りに到着することは他の人の時間を尊重することだと気づきました。","But I realized that arriving on time shows respect for other people's time."],
+      ["礼儀正しくすることは、良い職場環境を作り、同僚との信頼を築きます。","Being polite creates a positive working environment and builds trust with colleagues."],
+      ["これは私のキャリアに役立っています。人々は私を信頼できる人と見てくれるからです。","This has helped me in my career because people see me as reliable."],
+      ["マナーの良い労働者は、スキルが同程度でも、そうでない人より多くの機会を得ることに気づきました。","I've noticed that workers with good manners often get more opportunities than those who don't, even if their skills are similar."]
+    ]
+  },
+  {
+    num: 18, title: "Favorite Dish (Ramen)",
+    pairs: [
+      ["私のお気に入りの料理はラーメンです。","My favorite dish is ramen."],
+      ["濃厚なスープに麺が入っていて、通常はチャーシュー、卵、ネギがのっています。","It consists of noodles in a rich broth, usually with sliced pork, egg, and green onions."],
+      ["特別なのは、スープを作るのに何時間もかかることです。12時間以上煮込むお店もあります。","What makes it special is that the broth takes many hours to prepare - some restaurants cook it for over 12 hours."],
+      ["学校や仕事の後、寒い日に温かいお店で友達と一緒に食べた良い思い出を思い出させてくれます。","It reminds me of good times with friends after school or work, sitting in a warm restaurant on a cold day."],
+      ["味は心地よく、日本の各地域に独自のスタイルがあります。","The taste is comforting, and each region of Japan has its own style."],
+      ["私にとってラーメンは単なる食べ物ではなく、幸せな思い出と結びついています。","For me, ramen is not just food - it's connected to happy memories."]
+    ]
+  },
+  {
+    num: 19, title: "Inspiring Book/Movie (Harry Potter)",
+    pairs: [
+      ["ハリー・ポッターは私に大きな影響を与えました。","Harry Potter has influenced me greatly."],
+      ["そこから得た主な教訓は、勇気とは怖くないことではなく、怖いときでも正しいことをすることだということです。","The main lesson I took from it was that courage doesn't mean you're not afraid - it means doing the right thing even when you are scared."],
+      ["物語の中のキャラクターたちはよく恐怖を感じますが、それでも行動することを選びます。","The characters in the story often feel fear, but they choose to act anyway."],
+      ["誰もが自分なりの方法で勇敢になれることを示してくれました。","It showed me that everyone can be brave in their own way."],
+      ["困難な状況から逃げるのではなく、立ち向かうことで、これを自分の人生に応用しています。","I apply this to my own life by trying to face difficult situations instead of avoiding them."],
+      ["このシリーズは、私たちの選択は能力よりも重要だと教えてくれました。","This series taught me that our choices matter more than our abilities."]
+    ]
+  },
+  {
+    num: 20, title: "Difficult Decision (University)",
+    pairs: [
+      ["最も難しかった決断の一つは、大学の専攻を選ぶことでした。","One of the hardest decisions I made was choosing my university major."],
+      ["興味があること、就職の機会、将来のキャリアなど、多くのことを考慮する必要がありました。","I had to consider many things: what I'm interested in, job opportunities, and my future career."],
+      ["情熱に従うか、実用的なものを選ぶかで悩みました。","I was torn between following my passion and choosing something practical."],
+      ["最終的に、両方のバランスを見つけようとしました。","In the end, I tried to find a balance between both."],
+      ["振り返ると、最も重要なことは決断を下し、それに全力で取り組むことだと思います。","Looking back, I think the most important thing is to make a decision and commit to it fully."],
+      ["完璧な選択はありませんが、努力すればどんな道でもうまくいかせることができます。","No choice is perfect, but we can make any path work if we put in the effort."]
+    ]
+  },
+  {
+    num: 21, title: "Learning Languages",
+    pairs: [
+      ["新しい言語を学ぶことは価値があります。新しい文化や機会への扉を開くからです。","Learning a new language is valuable because it opens doors to new cultures and opportunities."],
+      ["言語を学ぶと、その文化の人々がどのように考え、生活しているかをより良く理解できます。","When you learn a language, you can better understand how people from that culture think and live."],
+      ["これは共感を育み、人々の間の壁を壊します。","This builds empathy and breaks down barriers between people."],
+      ["さらに、キャリアにも役立ちます。多くの企業は複数の言語を話せる従業員を必要としています。","In addition, it helps you in your career - many companies need employees who can speak multiple languages."],
+      ["特に英語は、ほぼすべての国の人々をつなぎます。","English, in particular, connects people from almost every country."],
+      ["言語学習は脳を活性化し、記憶力も向上させます。","Learning languages also keeps your brain active and improves your memory."],
+      ["大変ですが、その価値は努力に見合います。","It's challenging, but the benefits are worth the effort."]
+    ]
+  },
+  {
+    num: 22, title: "Personal Skill (Cooking)",
+    pairs: [
+      ["誇りに思うスキルは料理です。","A skill I'm proud of is cooking."],
+      ["毎日練習し、失敗から学ぶことでこのスキルを身につけました。","I developed this skill by practicing every day and learning from my mistakes."],
+      ["最初はレシピ通りに作るだけでしたが、今では手元にある材料に合わせて料理を調整できます。","At first, I just followed recipes, but now I can adjust dishes based on what ingredients I have."],
+      ["毎日、家族のために健康的な食事を準備するために使っています。","I use it daily to prepare healthy meals for my family."],
+      ["外食と比べてお金の節約になり、何を食べるかをコントロールできることで、生活に役立っています。","It benefits my life by saving money compared to eating out and by giving me control over what we eat."],
+      ["料理は単なる必要性以上のものになりました。愛する人への思いやりを示し、創造性を表現する方法です。","Cooking has become more than just a necessity - it's a way to show care for the people I love and to express creativity."]
+    ]
+  },
+  {
+    num: 23, title: "Favorite Place (Lake Kawaguchi)",
+    pairs: [
+      ["私のお気に入りの場所は、富士山の近くにある河口湖です。","My favorite place to visit is Lake Kawaguchi, near Mount Fuji."],
+      ["好きなところは、湖に映る山の素晴らしい景色です。","What I love about it is the incredible view of the mountain reflected in the lake."],
+      ["季節ごとに景色が変わるので美しいです。春は桜、秋は紅葉。","It's beautiful because the scenery changes with each season - cherry blossoms in spring, colorful leaves in autumn."],
+      ["そこに行くと、日常生活のストレスを忘れてリラックスできます。","Going there helps me relax and forget about the stress of daily life."],
+      ["穏やかな雰囲気は、忙しい都市とは全く違います。","The peaceful atmosphere is very different from the busy city."],
+      ["湖畔を歩き、自然を楽しむことで、本当に大切なことを思い出し、日常に戻るエネルギーをもらえます。","Walking by the lake and enjoying nature reminds me of what's truly important and gives me energy to face my regular routine again."]
+    ]
+  },
+  {
+    num: 24, title: "Technology in Society",
+    pairs: [
+      ["テクノロジーには利点と欠点の両方があります。","Technology has both benefits and drawbacks."],
+      ["良い面では、コミュニケーションをかつてないほど簡単にしました。","On the positive side, it has made communication easier than ever."],
+      ["世界中の誰とでも即座に話せ、ほとんど何についても情報にアクセスできます。","We can talk to anyone in the world instantly and access information about almost anything."],
+      ["しかし、プライバシーや画面を見る時間が長くなりすぎることには注意すべきです。","However, we should be careful about privacy and spending too much time on screens."],
+      ["多くの人が以前より対面での交流が減り、人間関係に影響する可能性があります。","Many people now have less face-to-face interaction than before, which can affect relationships."],
+      ["重要なのは、テクノロジーを賢く使うこと。その利点を活かしながら、本当の人間関係を維持し、個人情報を守ることです。","The key is to use technology wisely - taking advantage of its benefits while maintaining real human connections and protecting our personal information."]
+    ]
+  },
+  {
+    num: 25, title: "Environmental Conservation",
+    pairs: [
+      ["将来の世代のために環境を守る必要があります。","We need to protect the environment for future generations."],
+      ["プラスチックの使用を減らしたり、水を節約したりといった簡単な行動が違いを生みます。","Simple actions like reducing plastic use and saving water can make a difference."],
+      ["例えば、買い物の際にマイバッグを持参したり、歯を磨くときに蛇口を閉めたりできます。","For example, we can bring our own bags when shopping and turn off the tap while brushing our teeth."],
+      ["個人と政府の両方が責任を取る必要があります。人々は習慣を変えるべきで、政府は自然を守る法律を作るべきです。","Both individuals and governments must take responsibility - people should change their habits, and governments should create laws to protect nature."],
+      ["今から行動を始めれば、将来の世代が恩恵を受けます。","Future generations will benefit if we start taking action now."],
+      ["まだ遅くはありませんが、迅速かつ継続的に行動する必要があります。","It's not too late, but we need to act quickly and consistently."]
+    ]
+  },
+  {
+    num: 26, title: "Meeting a Historical Figure (Einstein)",
+    pairs: [
+      ["歴史上の誰かに会えるなら、アルバート・アインシュタインを選びます。","If I could meet anyone from history, I would choose Albert Einstein."],
+      ["彼がどのようにして革命的なアイデアを思いついたのか興味があります。","I'm curious about how he came up with his revolutionary ideas."],
+      ["彼の思考プロセスについて聞きたいです。想像力を数学や科学とどのように組み合わせたのか。","I would ask him about his thinking process - how he used imagination together with math and science."],
+      ["創造性や、一般的な考えを疑うことを恐れないことについて、彼と話すことで多くを学べると思います。","I think I could learn a lot from talking to him about creativity and not being afraid to question common beliefs."],
+      ["彼は教育や人生全般についても興味深い見解を持っていました。","He also had interesting views on education and life in general."],
+      ["そのような優れた頭脳がどのように働いたか理解できたら素晴らしいでしょう。","It would be amazing to understand how such a brilliant mind worked."]
+    ]
+  },
+  {
+    num: 27, title: "Personal Achievement (Morning Reading)",
+    pairs: [
+      ["誇りに思う成果は、朝4時に起きて英語の本を読む習慣を身につけたことです。","An achievement I'm proud of is building a habit of waking up at 4 AM to read English books."],
+      ["最初は難しかったです。私は生まれつき朝型人間ではないからです。","It was difficult at first because I'm not naturally a morning person."],
+      ["ルーティンをいくつか変えることで成功しました。早く寝て、前の夜に本を準備しておくようにしました。","I succeeded by making some changes to my routine - going to bed earlier and preparing my books the night before."],
+      ["今では自然に感じられ、英語力もかなり向上しました。","Now it feels natural, and I've improved my English a lot."],
+      ["これは、良い習慣を身につけるには時間がかかり、障害を取り除く必要があると教えてくれました。","This taught me that building good habits takes time and requires removing obstacles."],
+      ["やる気だけに頼ることはできません。良いシステムが必要です。","You can't just rely on motivation - you need a good system."]
+    ]
+  },
+  {
+    num: 28, title: "Adapting to New Environment",
+    pairs: [
+      ["新しい街に引っ越したとき、誰も知らなかったので大変でした。","When I moved to a new city, I found it challenging because I didn't know anyone there."],
+      ["最初は孤独でホームシックを感じました。","At first, I felt lonely and homesick."],
+      ["通りから地元の習慣まで、すべてが馴染みのないものでした。","Everything was unfamiliar, from the streets to the local customs."],
+      ["適応するために、近所の人に話しかけたり、自分の興味に基づいた地元のグループに参加したりし始めました。","To adapt, I started talking to my neighbors and joining local groups based on my interests."],
+      ["徐々に友達ができ、街が故郷のように感じられるようになりました。","Slowly, I made friends and the city began to feel like home."],
+      ["この経験は、新しい状況に適応するには努力が必要だと教えてくれました。快適な領域から一歩踏み出し、積極的に人とつながろうとする必要があります。","This experience taught me that adapting to new situations requires effort - you have to step out of your comfort zone and actively try to connect with people."]
+    ]
+  },
+  {
+    num: 29, title: "Childhood Memory (Beach)",
+    pairs: [
+      ["最も幸せな子供時代の思い出の一つは、家族での海水浴です。","One of my happiest childhood memories is a family trip to the beach."],
+      ["足の下の温かい砂の感触を鮮明に覚えています。","I remember the feeling of warm sand under my feet vividly."],
+      ["砂のお城を作り、波で遊び、一緒にピクニックをしました。","We built sandcastles, played in the waves, and had a picnic together."],
+      ["特別だったのは、何かワクワクする活動ではなく、単に急ぐことも心配もなく家族で一緒にいられたことです。","What made it special was not any exciting activity, but simply being together as a family without any rush or worry."],
+      ["今思うと、最高の思い出は高価な旅行や豪華なものではなく、愛する人と質の高い時間を過ごすことだと気づきます。","When I think about it now, I realize that the best memories aren't about expensive trips or fancy things - they're about spending quality time with people you love."]
+    ]
+  },
+  {
+    num: 30, title: "Fascinating Animal (Dolphins)",
+    pairs: [
+      ["魅了される動物はイルカです。","An animal that fascinates me is the dolphin."],
+      ["すごいのは、その知性と社会的な行動です。","What's amazing about them is their intelligence and social behavior."],
+      ["ポッドと呼ばれる群れで生活し、協力し合い、お互いを世話することで知られています。","They are known for living in groups called pods, where they work together and care for each other."],
+      ["科学者たちは、イルカが鏡で自分を認識できることを発見しました。これは自己認識があることを示しています。","Scientists have found that dolphins can recognize themselves in mirrors, which shows they have self-awareness."],
+      ["また、お互いに固有の名前を持っているようです。","They also seem to have their own names for each other."],
+      ["イルカは問題を解決でき、学習のためだけでなく、楽しむために遊んでいるようにさえ見えます。","Dolphins can solve problems and even appear to play for fun, not just to learn."],
+      ["その知性は、彼らを世界で最も興味深い動物の一つにしています。","Their intelligence makes them one of the most interesting animals in the world."]
+    ]
+  },
+  {
+    num: 31, title: "Daily Routine",
+    pairs: [
+      ["私の典型的な一日は早く始まります。仕事の前に静かな時間を持つために朝5時に起きます。","My typical day starts early - I wake up at 5 AM to have some quiet time before work."],
+      ["この時間を読書や勉強などの個人的な目標に使います。","I use this time for personal goals like reading or studying."],
+      ["その後、9時から5時まで働き、集中して生産的であろうとします。","Then I work from 9 to 5, trying to stay focused and productive."],
+      ["仕事の後は、通常家事をして夕食を準備します。","After work, I usually do some household tasks and prepare dinner."],
+      ["仕事の責任と個人の成長活動のバランスを取るようにしています。","I try to balance work responsibilities with personal growth activities."],
+      ["寝る前には、YouTubeで教育的な動画を見るのが好きです。","Before bed, I like to watch educational videos on YouTube."],
+      ["新しいことを学びながら一日を終えるリラックスした方法です。","It's a relaxing way to end the day while still learning something new."]
+    ]
+  },
+  {
+    num: 32, title: "Historical Event (Internet)",
+    pairs: [
+      ["歴史上最も重要な出来事の一つは、インターネットの創造です。","One of the most important events in history is the creation of the Internet."],
+      ["世界中の人々を即座につなぐことで社会を変えました。","It changed society by connecting people all over the world instantly."],
+      ["インターネット以前は、情報を得るために図書館に行くか、手紙が届くのを何日も待つ必要がありました。","Before the Internet, people had to go to libraries for information or wait days for letters to arrive."],
+      ["今日では、ほとんどの情報を数秒で見つけ、どこにいても誰とでもコミュニケーションが取れます。","Today, we can find almost any information in seconds and communicate with anyone anywhere."],
+      ["ビジネス、教育、人間関係の維持方法を変革しました。","It has transformed business, education, and how we maintain relationships."],
+      ["もちろん、プライバシーの懸念など新しい問題ももたらしましたが、全体的に、インターネットは知識をすべての人にとってより身近なものにしました。","Of course, it also brought new problems like privacy concerns, but overall, the Internet has made knowledge more accessible to everyone."]
+    ]
+  },
+  {
+    num: 33, title: "School Memory (First Day)",
+    pairs: [
+      ["小学校の初日を鮮明に覚えています。","I clearly remember my first day of elementary school."],
+      ["建物、先生、他の子供たち、すべてが新しかったので緊張していました。","I was nervous because everything was new - the building, the teachers, and all the other children."],
+      ["誰も知らず、友達ができるか心配でした。","I didn't know anyone, and I worried about whether I would make friends."],
+      ["助けになったのは、同じように緊張していた別の生徒に出会ったことです。","What helped me was meeting another nervous student."],
+      ["二人とも恥ずかしがり屋でしたが、それがかえって話しやすくしました。","We were both shy, but somehow that made it easier to talk to each other."],
+      ["その日、私たちは良い友達になりました。","We became good friends that day."],
+      ["振り返ると、この経験は、自分の本当の気持ちを見せることで、同じように感じている人とつながる助けになることを教えてくれました。","Looking back, this experience taught me that showing my true feelings can actually help me connect with others who feel the same way."]
+    ]
+  },
+  {
+    num: 34, title: "Favorite Music Genre",
+    pairs: [
+      ["好きな音楽ジャンルはポップスです。","My favorite type of music is pop."],
+      ["幸せでエネルギッシュな気分にさせてくれます。","It makes me feel happy and energetic."],
+      ["キャッチーなメロディーと強いビートは、いつも気分を高めてくれます。","The catchy melodies and strong beats always lift my mood."],
+      ["運動中や家事をしているときに聴くのが好きです。作業が楽しく感じられます。","I enjoy listening to it when I'm exercising or doing housework - it makes tasks feel easier and more enjoyable."],
+      ["音楽には、瞬時に気分を変える力があります。","Music has the power to change how we feel instantly."],
+      ["他のジャンルも良いと思いますが、ポップミュージックが一番よく聴くものです。","While I appreciate other genres too, pop music is what I turn to most often."],
+      ["深い集中力を必要とせずに楽しめるので、日常の活動に最適です。","It doesn't require deep concentration to enjoy, which makes it perfect for everyday activities."]
+    ]
+  },
+  {
+    num: 35, title: "Technology Impact (Computer)",
+    pairs: [
+      ["最も影響を与えた技術はコンピューターです。","The technology that has impacted me most is my computer."],
+      ["仕事、学習、娯楽に使っています。","I use it for work, learning, and entertainment."],
+      ["情報へのアクセスをずっと簡単にしました。チュートリアル動画を見たり、オンラインコースを受けたり、興味のあるトピックを調べたりできます。","It has made accessing information much easier - I can watch tutorial videos, take online courses, and research any topic I'm curious about."],
+      ["それなしでは、今のように効果的に仕事をしたり、教育を続けたりすることはできません。","Without it, I couldn't do my job effectively or continue my education in the way I do now."],
+      ["コンピューターは世界への窓のようになり、あらゆる場所の知識や人々とつないでくれます。","The computer has become like a window to the world, connecting me to knowledge and people everywhere."],
+      ["一つのデバイスがこれほど多くの目的を果たせるのは驚きです。","It's amazing how one device can serve so many purposes."]
+    ]
+  },
+  {
+    num: 36, title: "Memorable Dining Experience",
+    pairs: [
+      ["思い出に残る食事体験は、フランスで初めてウサギを食べたことです。","A memorable eating experience I had was trying rabbit for the first time in France."],
+      ["最初はためらいました。私の文化では、ウサギは食べ物というよりペットとして見られているからです。","I was hesitant at first because in my culture, rabbits are seen more as pets than food."],
+      ["でも、フランス文化を体験する一環として試すことにしました。","But I decided to try it as part of experiencing French culture."],
+      ["食べてみると、実際においしいことに気づきました。鶏肉に似ていますが、より柔らかいです。","After trying it, I realized it actually tasted quite good - similar to chicken but more tender."],
+      ["これは、異文化の食べ物に対してもっと心を開くことを教えてくれました。","This taught me to be more open-minded about food from different cultures."],
+      ["私たちにとって奇妙に見えることが、他の場所では完全に普通かもしれません。","What seems strange to us might be completely normal somewhere else."],
+      ["旅行して新しいことを試すことで、これを理解できます。","Traveling and trying new things helps us understand this."]
+    ]
+  },
+  {
+    num: 37, title: "Importance of Communication",
+    pairs: [
+      ["コミュニケーションは不可欠です。アイデアを共有し、問題を解決し、関係を築く方法だからです。","Communication is essential because it's how we share ideas, solve problems, and build relationships."],
+      ["テクノロジーは、メッセージやビデオ通話を通じて遠くの人と連絡を取り続けることを容易にしました。","Technology has made it easier to stay in touch with people far away through messages and video calls."],
+      ["しかし、対面での会話がまだ非常に重要であることを忘れてはいけません。","However, we should remember that face-to-face conversation is still very important."],
+      ["直接会うとき、表情やボディランゲージを見ることができ、お互いをよりよく理解する助けになります。","When we meet in person, we can see facial expressions and body language, which helps us understand each other better."],
+      ["良いコミュニケーションには、はっきり話すことと注意深く聞くことの両方が必要です。","Good communication requires both speaking clearly and listening carefully."],
+      ["今日の世界では、オンラインと対面のコミュニケーションのバランスを取る必要があります。","In today's world, we need to balance online and in-person communication."]
+    ]
+  },
+  {
+    num: 38, title: "School Memory (Friends)",
+    pairs: [
+      ["大切にしている学校の思い出は、放課後に友達と過ごした時間です。","A school memory I treasure is spending time with friends after class."],
+      ["カラオケを歌ったり、川沿いを歩きながら夢や悩みについて話したりして時間を過ごしました。","We spent time singing karaoke and walking along the river, talking about our dreams and worries."],
+      ["思い出深いのは、自由とつながりの感覚です。何の批判もなく、完全に自分らしくいられました。","What made it memorable was the feeling of freedom and connection - we could be ourselves completely without any judgment."],
+      ["笑い、秘密を共有し、お互いを支え合いました。","We laughed, shared secrets, and supported each other."],
+      ["これらの瞬間は、良い友達との何気ない時間がしばしば最も幸せだと思い出させてくれます。","These moments remind me that simple times with good friends are often the happiest."],
+      ["今は年を取って忙しくなったので、あの気楽な日々をさらに大切に思います。","Now that I'm older and busier, I appreciate those carefree days even more."]
+    ]
+  },
+  {
+    num: 39, title: "Inspiring Book (The Little Prince)",
+    pairs: [
+      ["視点を変えてくれた本は「星の王子さま」です。","A book that changed my perspective is The Little Prince."],
+      ["子供向けに書かれていますが、メッセージはとても深いです。","Although it's written for children, its messages are very deep."],
+      ["最も重要なメッセージは、人生で本当に大切なものは目に見えないということです。愛、友情、関係に投資する時間など。","The most important message is that what really matters in life is invisible - things like love, friendship, and the time we invest in relationships."],
+      ["人間関係が特別になるのは、相手が何者かではなく、私たちが与える思いやりと注意によるのだと教えてくれました。","It taught me that a relationship becomes special not because of what someone is, but because of the care and attention we give to them."],
+      ["仕事や物質的なことに集中しすぎているとき、よくこのことを考えます。","I often think about this when I'm too focused on work or material things."],
+      ["この本は、人生の中の人々を大切にすることを思い出させてくれます。","The book reminds me to treasure the people in my life."]
+    ]
+  },
+  {
+    num: 40, title: "Influential Teacher",
+    pairs: [
+      ["大きな影響を与えた人は、ある先生です。","A person who influenced me greatly is one of my teachers."],
+      ["彼は、特に辛い時期を過ごしていたとき、夢を諦めないよう励ましてくれました。","He encouraged me to never give up on my dreams, especially when I was going through a hard time."],
+      ["彼から学んだことは、現在の状況が将来を決めるわけではないということ。努力すれば、いつでも成長し、向上できます。","What I learned from him was that our current situation doesn't determine our future - we can always grow and improve with effort."],
+      ["彼は、私が自分を信じられなかったときでも、私を信じてくれました。","He believed in me even when I didn't believe in myself."],
+      ["彼のおかげで、自信を持ち、忍耐の大切さを学びました。","Thanks to him, I developed confidence and learned the importance of perseverance."],
+      ["彼のサポートは、一人の人の励ましがどれほど誰かの人生を変えられるかを教えてくれました。","His support taught me how much a single person's encouragement can change someone's life."]
+    ]
+  }
+];
+
+let showAll = false;
+let speechRate = 1;
+let currentUtterance = null;
+let currentPlayBtn = null;
+
+// Build topic nav
+const nav = document.getElementById('topicNav');
+DATA.forEach(t => {
+  const btn = document.createElement('button');
+  btn.className = 'topic-nav-btn';
+  btn.textContent = t.num;
+  btn.dataset.num = t.num;
+  btn.addEventListener('click', () => {
+    document.getElementById('topic-' + t.num).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  nav.appendChild(btn);
+});
+
+// Build content
+const content = document.getElementById('content');
+DATA.forEach(topic => {
+  const section = document.createElement('section');
+  section.className = 'topic';
+  section.id = 'topic-' + topic.num;
+
+  let html = `
+    <div class="topic-header">
+      <span class="topic-number">${topic.num}</span>
+      <span class="topic-title">${topic.title}</span>
+    </div>
+    <div class="sentences">
+  `;
+
+  topic.pairs.forEach((pair, i) => {
+    const id = `t${topic.num}-s${i}`;
+    html += `
+      <div class="sentence-pair" data-id="${id}" onclick="toggleSentence('${id}')">
+        <div class="jp-text">${pair[0]}</div>
+        <div class="en-placeholder" id="ph-${id}">
+          <span class="placeholder-bar"></span>
+          <span>タップで表示</span>
+        </div>
+        <div class="en-row">
+          <div class="en-text hidden" id="en-${id}">${pair[1]}</div>
+          <button class="btn-play hidden" id="play-${id}" onclick="event.stopPropagation(); playAudio('${id}', '${pair[1].replace(/'/g, "\\'")}')" aria-label="再生">
+            <svg viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg>
+          </button>
+        </div>
+      </div>
+    `;
+  });
+
+  html += '</div>';
+  section.innerHTML = html;
+  content.appendChild(section);
+});
+
+function toggleSentence(id) {
+  const en = document.getElementById('en-' + id);
+  const ph = document.getElementById('ph-' + id);
+  const play = document.getElementById('play-' + id);
+  if (en.classList.contains('hidden')) {
+    en.classList.remove('hidden');
+    ph.classList.add('hidden');
+    play.classList.remove('hidden');
+  } else {
+    en.classList.add('hidden');
+    ph.classList.remove('hidden');
+    play.classList.add('hidden');
+  }
+}
+
+// Toggle all
+document.getElementById('toggleAll').addEventListener('click', function() {
+  showAll = !showAll;
+  this.classList.toggle('active', showAll);
+  this.textContent = showAll ? '全て隠す' : '全て表示';
+  document.querySelectorAll('.en-text').forEach(el => {
+    el.classList.toggle('hidden', !showAll);
+  });
+  document.querySelectorAll('.en-placeholder').forEach(el => {
+    el.classList.toggle('hidden', showAll);
+  });
+  document.querySelectorAll('.btn-play').forEach(el => {
+    el.classList.toggle('hidden', !showAll);
+  });
+});
+
+// TTS
+function playAudio(id, text) {
+  const btn = document.getElementById('play-' + id);
+  if (currentUtterance && speechSynthesis.speaking) {
+    speechSynthesis.cancel();
+    if (currentPlayBtn) currentPlayBtn.classList.remove('playing');
+    if (currentPlayBtn === btn) { currentPlayBtn = null; return; }
+  }
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-US';
+  utter.rate = speechRate;
+
+  // Try to pick a good English voice
+  const voices = speechSynthesis.getVoices();
+  const enVoice = voices.find(v => v.lang.startsWith('en') && v.name.includes('Samantha'))
+    || voices.find(v => v.lang.startsWith('en-US'))
+    || voices.find(v => v.lang.startsWith('en'));
+  if (enVoice) utter.voice = enVoice;
+
+  btn.classList.add('playing');
+  currentPlayBtn = btn;
+  currentUtterance = utter;
+
+  utter.onend = () => { btn.classList.remove('playing'); currentPlayBtn = null; };
+  utter.onerror = () => { btn.classList.remove('playing'); currentPlayBtn = null; };
+
+  speechSynthesis.speak(utter);
+}
+
+// Speed buttons
+document.querySelectorAll('.speed-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    speechRate = parseFloat(btn.dataset.rate);
+  });
+});
+
+// Load voices
+speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+
+// Scroll to top
+const scrollTopBtn = document.getElementById('scrollTop');
+window.addEventListener('scroll', () => {
+  scrollTopBtn.classList.toggle('visible', window.scrollY > 400);
+});
+scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+// Intersection observer for nav highlight
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    const num = entry.target.id.replace('topic-', '');
+    const navBtn = document.querySelector(`.topic-nav-btn[data-num="${num}"]`);
+    if (navBtn) {
+      navBtn.classList.toggle('in-view', entry.isIntersecting);
+      if (entry.isIntersecting) {
+        navBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    }
+  });
+}, { threshold: 0.2, rootMargin: '-80px 0px -60% 0px' });
+
+DATA.forEach(t => observer.observe(document.getElementById('topic-' + t.num)));
+</script>
+</body>
+</html>
